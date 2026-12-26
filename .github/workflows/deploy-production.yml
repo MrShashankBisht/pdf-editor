@@ -1,0 +1,51 @@
+name: Deploy Production
+
+on:
+  workflow_run:
+    workflows: ["Frontend CI", "Backend CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and push GHCR images (if registry token available)
+        if: ${{ vars.ENABLE_GHCR == 'true' }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          SHA="${{ github.sha }}"
+          docker build -f infrastructure/docker/backend.Dockerfile -t "ghcr.io/${{ github.repository_owner }}/pdf-editor-backend:${SHA}" .
+          docker build -f infrastructure/docker/frontend.Dockerfile -t "ghcr.io/${{ github.repository_owner }}/pdf-editor-frontend:${SHA}" .
+          docker push "ghcr.io/${{ github.repository_owner }}/pdf-editor-backend:${SHA}"
+          docker push "ghcr.io/${{ github.repository_owner }}/pdf-editor-frontend:${SHA}"
+
+      - name: Deploy over SSH with health gate and rollback
+        if: ${{ secrets.SSH_HOST != '' && secrets.SSH_PRIVATE_KEY != '' }}
+        uses: appleboy/ssh-action@v1.2.1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 20m
+          script: |
+            set -euo pipefail
+            bash "${HOME}/deployments/pdf-editor/prod/infrastructure/scripts/deploy.sh" prod "${{ github.sha }}"
+
+      - name: Post-deploy smoke verification
+        if: ${{ secrets.SSH_HOST != '' }}
+        run: |
+          curl -fsS --max-time 10 https://shashankbisht.com/pdfeditor/api/v1/health/ready
+          curl -fsS --max-time 10 -o /dev/null https://shashankbisht.com/pdfeditor/

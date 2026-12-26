@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pdfeditor}
+      POSTGRES_USER: ${POSTGRES_USER:-pdfeditor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pdfeditor_dev_pass}
+    volumes:
+      - dev_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pdfeditor} -d ${POSTGRES_DB:-pdfeditor}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-pdfeditor}:${POSTGRES_PASSWORD:-pdfeditor_dev_pass}@postgres:5432/${POSTGRES_DB:-pdfeditor}
+      STORAGE_ROOT: /app/storage
+      SECRET_KEY: ${SECRET_KEY:-dev-local-secret-change-in-prod-64chars}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dev_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      args:
+        VITE_BASE_PATH: /pdfeditor/
+        VITE_API_BASE_URL: /pdfeditor/api/v1
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  dev_pgdata:
+  dev_storage:
