@@ -21,8 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build and push GHCR images (if registry token available)
-        if: ${{ vars.ENABLE_GHCR == 'true' }}
+      - name: Build and push GHCR images (if enabled)
+        if: vars.ENABLE_GHCR == 'true'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           SHA="${{ github.sha }}"
@@ -32,7 +32,7 @@ jobs:
           docker push "ghcr.io/${{ github.repository_owner }}/pdf-editor-frontend:${SHA}"
 
       - name: Deploy over SSH with health gate and rollback
-        if: ${{ secrets.SSH_HOST != '' && secrets.SSH_PRIVATE_KEY != '' }}
+        if: vars.ENABLE_SSH_DEPLOY == 'true'
         uses: appleboy/ssh-action@v1.2.1
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -45,7 +45,7 @@ jobs:
             bash "${HOME}/deployments/pdf-editor/prod/infrastructure/scripts/deploy.sh" prod "${{ github.sha }}"
 
       - name: Post-deploy smoke verification
-        if: ${{ secrets.SSH_HOST != '' }}
+        if: vars.ENABLE_SSH_DEPLOY == 'true'
         run: |
           curl -fsS --max-time 10 https://shashankbisht.com/pdfeditor/api/v1/health/ready
           curl -fsS --max-time 10 -o /dev/null https://shashankbisht.com/pdfeditor/
