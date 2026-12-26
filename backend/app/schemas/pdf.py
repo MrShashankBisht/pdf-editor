@@ -388,3 +388,125 @@ class PageLabelsRequest(BaseModel):
 class SplitPdfRequest(BaseModel):
     page_indices: List[int] = Field(min_length=1)
     filename: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Admin Panel Schemas
+# ---------------------------------------------------------------------------
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=120)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class AdminAuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    username: str
+
+
+class AdminMeOut(BaseModel):
+    username: str
+    role: str = "admin"
+
+
+class AdminOverviewOut(BaseModel):
+    total_users: int
+    registered_users: int
+    guest_users: int
+    total_documents: int
+    active_documents: int
+    deleted_documents: int
+    total_versions: int
+    total_audit_logs: int
+    total_document_bytes: int
+    storage_backend: str
+    storage_location: str
+    storage_object_count: int
+    storage_total_bytes: int
+    orphaned_object_count: int
+    database_dialect: str
+    max_upload_size_mb: int
+
+
+class AdminUserOut(BaseModel):
+    id: str
+    email: Optional[str] = None
+    display_name: str
+    is_guest: bool
+    document_count: int
+    total_file_size: int
+    created_at: datetime
+
+
+class AdminDocumentOut(BaseModel):
+    id: str
+    owner_id: str
+    owner_email: Optional[str] = None
+    owner_display_name: str
+    title: str
+    original_filename: str
+    original_storage_key: str
+    working_storage_key: str
+    file_size: int
+    page_count: int
+    is_encrypted: bool
+    is_deleted: bool
+    current_version: int
+    metadata_json: Dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+    updated_at: datetime
+
+
+class AdminVersionOut(VersionOut):
+    storage_key: str
+    created_by: str
+
+
+class AdminDocumentDetailOut(AdminDocumentOut):
+    editor_state_json: Dict[str, Any] = Field(default_factory=dict)
+    versions: List[AdminVersionOut] = Field(default_factory=list)
+
+
+class AdminStorageObjectOut(BaseModel):
+    key: str
+    namespace: str
+    size_bytes: int
+    modified_at: Optional[datetime] = None
+    orphaned: bool
+
+
+class AdminStorageSummaryOut(BaseModel):
+    backend: str
+    location: str
+    total_objects: int
+    total_bytes: int
+    orphaned_count: int
+    objects: List[AdminStorageObjectOut]
+
+
+class AdminAuditLogOut(BaseModel):
+    id: str
+    user_id: Optional[str] = None
+    document_id: Optional[str] = None
+    action: str
+    details_json: Dict[str, Any] = Field(default_factory=dict)
+    ip_address: Optional[str] = None
+    created_at: datetime
+
+
+class AdminDatabaseTableOut(BaseModel):
+    name: str
+    row_count: int
+    columns: List[str]
+
+
+class AdminTableRowsOut(BaseModel):
+    table: str
+    total_rows: int
+    columns: List[str]
+    rows: List[Dict[str, Any]]
+
+
+class AdminCleanupOut(BaseModel):
+    removed_files: int

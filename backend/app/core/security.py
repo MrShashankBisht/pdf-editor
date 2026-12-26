@@ -49,14 +49,19 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(subject: str, extra: Optional[Dict[str, Any]] = None) -> str:
+def create_access_token(
+    subject: str,
+    extra: Optional[Dict[str, Any]] = None,
+    expires_minutes: Optional[int] = None,
+) -> str:
     """Create a signed JWT access token."""
     settings = get_settings()
     now = datetime.now(timezone.utc)
+    ttl = expires_minutes or settings.ACCESS_TOKEN_EXPIRE_MINUTES
     payload: Dict[str, Any] = {
         "sub": subject,
         "iat": now,
-        "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        "exp": now + timedelta(minutes=ttl),
     }
     if extra:
         payload.update(extra)

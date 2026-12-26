@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_REQUESTS: int = 240
     RATE_LIMIT_WINDOW_SECONDS: int = 60
 
+    ADMIN_USERNAME: str = "shashankbisht"
+    ADMIN_PASSWORD: str = "shashank9868b"
+    ADMIN_TOKEN_EXPIRE_MINUTES: int = 720
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

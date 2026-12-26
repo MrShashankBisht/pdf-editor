@@ -15,6 +15,7 @@ import {
   Redo2,
   Save,
   ShieldAlert,
+  ShieldCheck,
   Shapes,
   Sparkles,
   Sun,
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useEditorStore } from '../stores/editorStore';
 import type { ToolType } from '../types/editor';
+import { navigateToRoute } from '../utils/routing';
 
 interface TopToolbarProps {
   onUploadFile: (file: File) => void;
@@ -319,6 +321,20 @@ export function TopToolbar({
             {selectedIds.length > 0 && !rightDrawerOpen && (
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-indigo-400" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateToRoute('admin')}
+            title="Open Admin Panel"
+            className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
+              isDark
+                ? 'border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-indigo-400" />
+            <span className="hidden xl:inline">Admin</span>
           </button>
 
           <button

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException
 
@@ -86,6 +87,43 @@ class StorageService:
                 item.unlink(missing_ok=True)
                 removed += 1
         return removed
+
+    def list_objects(self) -> List[Dict[str, Any]]:
+        """List stored files/objects across managed storage namespaces."""
+        items: List[Dict[str, Any]] = []
+        if self.backend == "s3":
+            paginator = self._s3.get_paginator("list_objects_v2")
+            for page in paginator.paginate(Bucket=self._bucket):
+                for obj in page.get("Contents", []):
+                    key = obj["Key"]
+                    namespace = key.split("/", 1)[0] if "/" in key else "root"
+                    items.append(
+                        {
+                            "key": key,
+                            "namespace": namespace,
+                            "size_bytes": int(obj.get("Size", 0)),
+                            "modified_at": obj.get("LastModified"),
+                        }
+                    )
+            return sorted(items, key=lambda x: x["key"])
+
+        for ns in ("originals", "working", "versions", "temp"):
+            ns_dir = self.root / ns
+            if not ns_dir.exists():
+                continue
+            for entry in ns_dir.rglob("*"):
+                if entry.is_file():
+                    stat = entry.stat()
+                    rel = entry.relative_to(self.root).as_posix()
+                    items.append(
+                        {
+                            "key": rel,
+                            "namespace": ns,
+                            "size_bytes": stat.st_size,
+                            "modified_at": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc),
+                        }
+                    )
+        return sorted(items, key=lambda x: x["key"])
 
 
 def get_storage() -> StorageService:
