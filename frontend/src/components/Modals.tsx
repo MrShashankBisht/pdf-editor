@@ -74,7 +74,7 @@ export function SignatureModal({ open, onSave, onClose }: SignatureModalProps) {
 
   if (!open) return null;
 
-  const startDraw = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const startDraw = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -88,7 +88,7 @@ export function SignatureModal({ open, onSave, onClose }: SignatureModalProps) {
     setDrawing(true);
   };
 
-  const moveDraw = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const moveDraw = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawing || !canvasRef.current) return;
     const ctx = canvasRef.current.getContext('2d');
     if (!ctx) return;
@@ -116,11 +116,11 @@ export function SignatureModal({ open, onSave, onClose }: SignatureModalProps) {
           ref={canvasRef}
           width={440}
           height={180}
-          onMouseDown={startDraw}
-          onMouseMove={moveDraw}
-          onMouseUp={() => setDrawing(false)}
-          onMouseLeave={() => setDrawing(false)}
-          className="w-full cursor-crosshair rounded-xl border border-slate-700 bg-white"
+          onPointerDown={startDraw}
+          onPointerMove={moveDraw}
+          onPointerUp={() => setDrawing(false)}
+          onPointerLeave={() => setDrawing(false)}
+          className="w-full touch-none cursor-crosshair rounded-xl border border-slate-700 bg-white"
         />
         <div className="mt-4 flex justify-between">
           <button

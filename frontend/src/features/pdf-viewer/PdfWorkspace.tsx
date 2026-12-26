@@ -55,12 +55,12 @@ export function PdfWorkspace({
         }}
         onDragLeave={() => setIsDraggingOver(false)}
         onDrop={handleDrop}
-        className={`flex flex-1 flex-col items-center justify-center p-8 transition ${
+        className={`flex flex-1 flex-col items-center justify-center p-4 sm:p-8 transition ${
           theme === 'dark' ? 'bg-slate-950 text-slate-200' : 'bg-slate-100 text-slate-800'
         }`}
       >
         <div
-          className={`flex max-w-xl flex-col items-center rounded-2xl border-2 border-dashed p-12 text-center transition ${
+          className={`flex max-w-xl flex-col items-center rounded-2xl border-2 border-dashed p-6 sm:p-12 text-center transition ${
             isDraggingOver
               ? 'border-indigo-500 bg-indigo-500/10'
               : theme === 'dark'
@@ -113,7 +113,7 @@ export function PdfWorkspace({
       }}
       onDragLeave={() => setIsDraggingOver(false)}
       onDrop={handleDrop}
-      className={`relative flex-1 overflow-auto p-6 ${
+      className={`relative flex-1 overflow-auto p-2 sm:p-6 ${
         theme === 'dark' ? 'bg-slate-900/90' : 'bg-slate-200/80'
       }`}
     >

@@ -30,6 +30,7 @@ import {
   Unlock,
   Ungroup,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useEditorStore } from '../stores/editorStore';
 import type { ImageInfo, LeftSidebarTab, ShapeKind } from '../types/editor';
@@ -111,6 +112,8 @@ export function LeftSidebar(props: LeftSidebarProps) {
   const theme = useEditorStore((s) => s.theme);
   const activeLeftTab = useEditorStore((s) => s.activeLeftTab);
   const setActiveLeftTab = useEditorStore((s) => s.setActiveLeftTab);
+  const leftDrawerOpen = useEditorStore((s) => s.leftDrawerOpen);
+  const setLeftDrawerOpen = useEditorStore((s) => s.setLeftDrawerOpen);
   const activeDocument = useEditorStore((s) => s.activeDocument);
   const inspection = useEditorStore((s) => s.inspection);
   const currentPage = useEditorStore((s) => s.currentPage);
@@ -183,6 +186,9 @@ export function LeftSidebar(props: LeftSidebarProps) {
       padding: 4,
     });
     setActiveTool('select');
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setLeftDrawerOpen(false);
+    }
   };
 
   const insertShapePreset = (kind: ShapeKind) => {
@@ -208,26 +214,35 @@ export function LeftSidebar(props: LeftSidebarProps) {
       sides: 5,
     });
     setActiveTool('select');
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setLeftDrawerOpen(false);
+    }
   };
 
   return (
-    <div className="flex shrink-0">
+    <div className="relative flex shrink-0">
       {/* Vertical Icon Rail */}
       <nav
-        className={`flex w-16 flex-col items-center gap-1 border-r py-2 ${
+        className={`z-30 flex w-12 flex-col items-center gap-1 border-r py-2 sm:w-14 md:w-16 ${
           isDark
             ? 'border-slate-800 bg-slate-950 text-slate-400'
             : 'border-slate-200 bg-slate-50 text-slate-600'
         }`}
       >
         {TABS.map((t) => {
-          const active = activeLeftTab === t.id;
+          const active = activeLeftTab === t.id && leftDrawerOpen;
           return (
             <button
               key={t.id}
               type="button"
-              onClick={() => setActiveLeftTab(t.id)}
-              className={`flex w-13 flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-medium transition ${
+              onClick={() => {
+                if (activeLeftTab === t.id && leftDrawerOpen) {
+                  setLeftDrawerOpen(false);
+                } else {
+                  setActiveLeftTab(t.id);
+                }
+              }}
+              className={`flex w-10 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[9px] font-medium transition sm:w-12 sm:text-[10px] md:w-13 md:gap-1 md:px-2 md:py-2 ${
                 active
                   ? 'bg-indigo-600 text-white shadow'
                   : isDark
@@ -236,20 +251,41 @@ export function LeftSidebar(props: LeftSidebarProps) {
               }`}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span className="truncate">{t.label}</span>
             </button>
           );
         })}
       </nav>
 
+      {/* Mobile Backdrop */}
+      {leftDrawerOpen && (
+        <div
+          onClick={() => setLeftDrawerOpen(false)}
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+        />
+      )}
+
       {/* Expandable Sidebar Drawer */}
+      {leftDrawerOpen && (
       <aside
-        className={`w-68 overflow-y-auto border-r p-3 text-xs ${
+        className={`fixed inset-y-0 left-12 z-40 w-72 max-w-[calc(100vw-3.25rem)] overflow-y-auto border-r p-3 text-xs shadow-2xl sm:left-14 md:static md:z-auto md:w-68 md:shadow-none ${
           isDark
             ? 'border-slate-800 bg-slate-950/95 text-slate-200'
             : 'border-slate-200 bg-white text-slate-800'
         }`}
       >
+        <div className="mb-2 flex items-center justify-between border-b border-slate-800/50 pb-2 md:hidden">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            {TABS.find((t) => t.id === activeLeftTab)?.label}
+          </span>
+          <button
+            type="button"
+            onClick={() => setLeftDrawerOpen(false)}
+            className="rounded p-1 hover:bg-slate-800/50"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
         {/* PAGES TAB */}
         {activeLeftTab === 'pages' && (
           <div className="space-y-3">
@@ -1187,6 +1223,7 @@ export function LeftSidebar(props: LeftSidebarProps) {
           </div>
         )}
       </aside>
+      )}
     </div>
   );
 }

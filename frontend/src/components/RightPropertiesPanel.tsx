@@ -10,6 +10,7 @@ import {
   Strikethrough,
   Trash2,
   Underline,
+  X,
 } from 'lucide-react';
 import { useEditorStore } from '../stores/editorStore';
 import { recolorSvg } from '../utils/iconsLibrary';
@@ -38,6 +39,8 @@ export function RightPropertiesPanel() {
   const setViewOption = useEditorStore((s) => s.setViewOption);
   const setGridSize = useEditorStore((s) => s.setGridSize);
   const setMarginPt = useEditorStore((s) => s.setMarginPt);
+  const rightDrawerOpen = useEditorStore((s) => s.rightDrawerOpen);
+  const setRightDrawerOpen = useEditorStore((s) => s.setRightDrawerOpen);
 
   const isDark = theme === 'dark';
   const primaryId = selectedIds[0];
@@ -46,7 +49,11 @@ export function RightPropertiesPanel() {
   const selectedImageEdit = primaryId ? imageEdits.find((im) => im.id === primaryId) : undefined;
   const selectedRedaction = primaryId ? redactions.find((r) => r.id === primaryId) : undefined;
 
-  const panelCls = `w-72 shrink-0 overflow-y-auto border-l p-3.5 text-xs ${
+  const panelCls = `${
+    rightDrawerOpen
+      ? 'fixed inset-y-0 right-0 z-40 block w-80 max-w-[88vw] shadow-2xl'
+      : 'hidden'
+  } lg:static lg:block lg:w-72 shrink-0 overflow-y-auto border-l p-3.5 text-xs ${
     isDark
       ? 'border-slate-800 bg-slate-950 text-slate-200'
       : 'border-slate-200 bg-white text-slate-800'
@@ -60,10 +67,26 @@ export function RightPropertiesPanel() {
 
   if (!selectedLayer && !selectedTextEdit && !selectedImageEdit && !selectedRedaction) {
     return (
-      <aside className={panelCls}>
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          Workspace & Canvas
-        </h3>
+      <>
+        {rightDrawerOpen && (
+          <div
+            onClick={() => setRightDrawerOpen(false)}
+            className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          />
+        )}
+        <aside className={panelCls}>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Workspace & Canvas
+            </h3>
+            <button
+              type="button"
+              onClick={() => setRightDrawerOpen(false)}
+              className="rounded p-1 hover:bg-slate-800/50 lg:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         <div className="space-y-3">
           {[
             { key: 'showRulers' as const, label: 'Show Rulers', val: showRulers },
@@ -113,11 +136,19 @@ export function RightPropertiesPanel() {
           </div>
         </div>
       </aside>
+      </>
     );
   }
 
   return (
-    <aside className={panelCls}>
+    <>
+      {rightDrawerOpen && (
+        <div
+          onClick={() => setRightDrawerOpen(false)}
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+        />
+      )}
+      <aside className={panelCls}>
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           {selectedIds.length > 1
@@ -130,14 +161,23 @@ export function RightPropertiesPanel() {
                   ? 'Secure Redaction'
                   : `${selectedLayer?.type.toUpperCase()} Properties`}
         </h3>
-        <button
-          type="button"
-          onClick={deleteSelected}
-          title="Delete selected"
-          className="rounded p-1 text-rose-400 hover:bg-rose-500/10"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={deleteSelected}
+            title="Delete selected"
+            className="rounded p-1 text-rose-400 hover:bg-rose-500/10"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setRightDrawerOpen(false)}
+            className="rounded p-1 hover:bg-slate-800/50 lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {/* Existing Text Edit Inspector */}
@@ -859,5 +899,6 @@ export function RightPropertiesPanel() {
         </div>
       )}
     </aside>
+    </>
   );
 }

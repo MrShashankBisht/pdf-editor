@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus, ShieldCheck } from 'lucide-react';
 import { useEditorStore } from '../stores/editorStore';
 
 interface StatusBarProps {
@@ -21,16 +21,16 @@ export function StatusBar({ onJumpToPage }: StatusBarProps) {
 
   return (
     <footer
-      className={`flex h-8 shrink-0 items-center justify-between border-t px-4 text-[11px] ${
+      className={`flex h-8 shrink-0 items-center justify-between gap-2 border-t px-2.5 text-[11px] sm:px-4 ${
         isDark
           ? 'border-slate-800 bg-slate-950 text-slate-400'
           : 'border-slate-200 bg-white text-slate-600'
       }`}
     >
-      <div className="flex items-center gap-3">
-        <span className="flex items-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <span className="flex min-w-0 items-center gap-1.5 truncate">
           <span
-            className={`h-2 w-2 rounded-full ${
+            className={`h-2 w-2 shrink-0 rounded-full ${
               autosaveStatus === 'saving'
                 ? 'animate-pulse bg-amber-400'
                 : autosaveStatus === 'error'
@@ -40,22 +40,24 @@ export function StatusBar({ onJumpToPage }: StatusBarProps) {
                     : 'bg-emerald-500'
             }`}
           />
-          {autosaveStatus === 'saving'
-            ? 'Autosaving...'
-            : isDirty
-              ? 'Unsaved edits'
-              : statusMessage}
+          <span className="truncate">
+            {autosaveStatus === 'saving'
+              ? 'Autosaving...'
+              : isDirty
+                ? 'Unsaved edits'
+                : statusMessage}
+          </span>
         </span>
 
         {redactions.length > 0 && (
           <span className="hidden items-center gap-1 rounded bg-rose-500/15 px-2 py-0.5 text-rose-400 sm:inline-flex">
             <ShieldCheck className="h-3 w-3" />
-            {redactions.length} redaction region(s) queued for permanent removal on export
+            {redactions.length} redaction region(s) queued
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         {totalPages > 0 && (
           <div className="flex items-center gap-1">
             <button
@@ -66,8 +68,9 @@ export function StatusBar({ onJumpToPage }: StatusBarProps) {
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            <span>
-              Page <strong>{currentPage + 1}</strong> of <strong>{totalPages}</strong>
+            <span className="whitespace-nowrap">
+              <span className="hidden sm:inline">Page </span>
+              <strong>{currentPage + 1}</strong> / <strong>{totalPages}</strong>
             </span>
             <button
               type="button"
@@ -80,9 +83,29 @@ export function StatusBar({ onJumpToPage }: StatusBarProps) {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => setZoom(1.0)} className="hover:underline">
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setZoom(zoom - 0.15)}
+            className="rounded p-0.5 hover:bg-slate-800/40 md:hidden"
+            title="Zoom Out"
+          >
+            <Minus className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(1.0)}
+            className="whitespace-nowrap hover:underline"
+          >
             {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom(zoom + 0.15)}
+            className="rounded p-0.5 hover:bg-slate-800/40 md:hidden"
+            title="Zoom In"
+          >
+            <Plus className="h-3 w-3" />
           </button>
         </div>
       </div>

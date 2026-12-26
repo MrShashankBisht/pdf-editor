@@ -214,7 +214,7 @@ export function PdfPageView({
   useEffect(() => {
     if (!drag) return;
 
-    const handleMove = (e: MouseEvent) => {
+    const handleMove = (e: PointerEvent) => {
       if (drag.kind === 'move') {
         const dx = (e.clientX - drag.startClientX) / zoom;
         const dy = (e.clientY - drag.startClientY) / zoom;
@@ -471,11 +471,13 @@ export function PdfPageView({
       setDrag(null);
     };
 
-    window.addEventListener('mousemove', handleMove);
-    window.addEventListener('mouseup', handleUp);
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('mouseup', handleUp);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
     };
   }, [
     drag,
@@ -496,8 +498,8 @@ export function PdfPageView({
     updateRedaction,
   ]);
 
-  const handleCanvasMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
+  const handleCanvasPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     setCurrentPage(pageIndex);
     setInlineEditingId(null);
 
@@ -590,7 +592,7 @@ export function PdfPageView({
     return handles.map(({ h, cls }) => (
       <div
         key={h}
-        onMouseDown={(e) => {
+        onPointerDown={(e) => {
           e.stopPropagation();
           pushSnapshot();
           setDrag({
@@ -610,7 +612,7 @@ export function PdfPageView({
   };
 
   return (
-    <div className="relative mx-auto my-6 select-none" style={{ width: screenW, height: screenH }}>
+    <div className="relative mx-auto my-3 select-none sm:my-6" style={{ width: screenW, height: screenH }}>
       {/* Optional Rulers */}
       {showRulers && (
         <>
@@ -648,9 +650,10 @@ export function PdfPageView({
       {/* Main Page Container */}
       <div
         ref={containerRef}
-        onMouseDown={handleCanvasMouseDown}
+        onPointerDown={handleCanvasPointerDown}
         className="relative h-full w-full overflow-hidden bg-white shadow-2xl ring-1 ring-slate-900/20"
         style={{
+          touchAction: activeTool === 'hand' || activeTool === 'select' ? 'pan-x pan-y' : 'none',
           cursor:
             activeTool === 'hand'
               ? 'grab'
@@ -801,7 +804,7 @@ export function PdfPageView({
                 }}
               />
               <div
-                onMouseDown={(e) => {
+                onPointerDown={(e) => {
                   e.stopPropagation();
                   if (e.shiftKey) toggleSelect(te.id);
                   else selectOnly(te.id);
@@ -891,7 +894,7 @@ export function PdfPageView({
           return (
             <div
               key={layer.id}
-              onMouseDown={(e) => {
+              onPointerDown={(e) => {
                 if (activeTool !== 'select' && activeTool !== 'edit_text') return;
                 e.stopPropagation();
                 if (e.shiftKey) toggleSelect(layer.id);
@@ -927,6 +930,7 @@ export function PdfPageView({
                 height: sr.height,
                 opacity: layer.opacity,
                 transform: `rotate(${layer.rotation}deg)`,
+                touchAction: layer.locked ? 'auto' : 'none',
                 cursor: layer.locked ? 'not-allowed' : 'move',
               }}
             >
@@ -969,7 +973,7 @@ export function PdfPageView({
                   )}
                   <div
                     title="Drag to rotate"
-                    onMouseDown={(e) => {
+                    onPointerDown={(e) => {
                       e.stopPropagation();
                       const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
                       pushSnapshot();
@@ -996,7 +1000,7 @@ export function PdfPageView({
           return (
             <div
               key={red.id}
-              onMouseDown={(e) => {
+              onPointerDown={(e) => {
                 e.stopPropagation();
                 selectOnly(red.id);
                 if (!red.locked) {

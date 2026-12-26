@@ -57,6 +57,8 @@ interface EditorState {
   activeTool: ToolType;
   activeShapeKind: ShapeKind;
   activeLeftTab: LeftSidebarTab;
+  leftDrawerOpen: boolean;
+  rightDrawerOpen: boolean;
   zoom: number;
   currentPage: number;
   showOriginalLayer: boolean;
@@ -100,6 +102,8 @@ interface EditorState {
   setActiveTool: (tool: ToolType) => void;
   setActiveShapeKind: (kind: ShapeKind) => void;
   setActiveLeftTab: (tab: LeftSidebarTab) => void;
+  setLeftDrawerOpen: (open: boolean) => void;
+  setRightDrawerOpen: (open: boolean) => void;
   setZoom: (zoom: number) => void;
   setCurrentPage: (page: number) => void;
   toggleOriginalLayer: () => void;
@@ -196,13 +200,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   activeTool: 'select',
   activeShapeKind: 'rect',
   activeLeftTab: 'pages',
+  leftDrawerOpen: typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  rightDrawerOpen: false,
   zoom: 1.15,
   currentPage: 0,
   showOriginalLayer: true,
   showGrid: false,
   snapToGrid: true,
   gridSize: 10,
-  showRulers: true,
+  showRulers: typeof window !== 'undefined' ? window.innerWidth >= 640 : true,
   showMargins: false,
   marginPt: 36,
   showGuides: true,
@@ -250,6 +256,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setDocuments: (documents) => set({ documents }),
   setDocumentLoaded: (doc, bytes, inspection, versions) => {
     const saved = doc.editor_state_json;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const firstPageW = inspection.pages[0]?.width || 595;
+    const fitZoom =
+      isMobile && typeof window !== 'undefined'
+        ? Math.max(0.4, Math.min(1.15, Number(((window.innerWidth - 84) / firstPageW).toFixed(2))))
+        : 1.15;
     set({
       activeDocument: doc,
       pdfBytes: bytes,
@@ -263,6 +275,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       past: [],
       future: [],
       currentPage: 0,
+      zoom: fitZoom,
+      leftDrawerOpen: !isMobile,
       isDirty: false,
       autosaveStatus: 'saved',
       errorBanner: null,
@@ -280,7 +294,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setTheme: (theme) => set({ theme }),
   setActiveTool: (activeTool) => set({ activeTool }),
   setActiveShapeKind: (activeShapeKind) => set({ activeShapeKind }),
-  setActiveLeftTab: (activeLeftTab) => set({ activeLeftTab }),
+  setActiveLeftTab: (activeLeftTab) => set({ activeLeftTab, leftDrawerOpen: true }),
+  setLeftDrawerOpen: (leftDrawerOpen) => set({ leftDrawerOpen }),
+  setRightDrawerOpen: (rightDrawerOpen) => set({ rightDrawerOpen }),
   setZoom: (zoom) => set({ zoom: Math.min(4.0, Math.max(0.25, Number(zoom.toFixed(2)))) }),
   setCurrentPage: (currentPage) => set({ currentPage }),
   toggleOriginalLayer: () => set((s) => ({ showOriginalLayer: !s.showOriginalLayer })),
