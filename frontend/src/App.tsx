@@ -90,7 +90,7 @@ export function App() {
   const deleteSelected = useEditorStore((s) => s.deleteSelected);
   const selectAllOnPage = useEditorStore((s) => s.selectAllOnPage);
 
-  const { pdfDoc } = usePdfDocument(pdfBytes);
+  const { pdfDoc, error: pdfError } = usePdfDocument(pdfBytes);
 
   const [pendingLockedFile, setPendingLockedFile] = useState<{ file: File; error?: string } | null>(
     null
@@ -451,6 +451,8 @@ export function App() {
         />
 
         <PdfWorkspace
+          pdfDoc={pdfDoc}
+          pdfError={pdfError}
           onUploadFile={(f) => void handleUploadFile(f)}
           onSelectExistingImage={(img) => setReplacingImage(img)}
         />

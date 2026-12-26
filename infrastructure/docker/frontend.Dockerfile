@@ -21,7 +21,7 @@ ARG VITE_BASE_PATH=/pdfeditor/
 
 USER root
 RUN set -eux; \
-    sed -i 's/application\/javascript[[:space:]]*js;/application\/javascript                           js mjs;/' /etc/nginx/mime.types; \
+    sed -i 's/application\/javascript[[:space:]]*js;/application\/javascript js mjs;/' /etc/nginx/mime.types; \
     grep -q 'application/javascript.*mjs;' /etc/nginx/mime.types; \
     CLEAN_BASE="/$(echo "${VITE_BASE_PATH}" | sed 's:^/*::; s:/*$::')"; \
     if [ "${CLEAN_BASE}" = "/" ]; then \
@@ -64,6 +64,7 @@ server {
     ${REDIR_BLOCK}
 
     location ${BASE_PATH} {
+        add_header Cache-Control "no-cache";
         try_files \$uri \$uri/ ${BASE_PATH}index.html;
     }
 }

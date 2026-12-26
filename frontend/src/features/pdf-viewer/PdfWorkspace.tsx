@@ -1,17 +1,23 @@
 import React, { useEffect, useState } from 'react';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { Copy, ArrowUpToLine, ArrowDownToLine, Lock, Trash2, UploadCloud, FileText } from 'lucide-react';
 import { useEditorStore } from '../../stores/editorStore';
 import type { ImageInfo } from '../../types/editor';
-import { usePdfDocument } from './usePdfDocument';
 import { PdfPageView } from './PdfPageView';
 
 interface PdfWorkspaceProps {
+  pdfDoc: PDFDocumentProxy | null;
+  pdfError: string | null;
   onUploadFile: (file: File) => void;
   onSelectExistingImage: (img: ImageInfo) => void;
 }
 
-export function PdfWorkspace({ onUploadFile, onSelectExistingImage }: PdfWorkspaceProps) {
-  const pdfBytes = useEditorStore((s) => s.pdfBytes);
+export function PdfWorkspace({
+  pdfDoc,
+  pdfError: error,
+  onUploadFile,
+  onSelectExistingImage,
+}: PdfWorkspaceProps) {
   const activeDocument = useEditorStore((s) => s.activeDocument);
   const inspection = useEditorStore((s) => s.inspection);
   const isLoadingDoc = useEditorStore((s) => s.isLoadingDoc);
@@ -24,7 +30,6 @@ export function PdfWorkspace({ onUploadFile, onSelectExistingImage }: PdfWorkspa
   const deleteSelected = useEditorStore((s) => s.deleteSelected);
   const layers = useEditorStore((s) => s.layers);
 
-  const { pdfDoc, error } = usePdfDocument(pdfBytes);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; id: string } | null>(null);
 

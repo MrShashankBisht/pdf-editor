@@ -83,35 +83,35 @@ export function TopToolbar({
       }`}
     >
       {/* Left: Brand + Document Title */}
-      <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex items-center gap-2 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 px-2.5 py-1.5 text-white shadow-sm">
-          <Sparkles className="h-4 w-4" />
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 px-2.5 py-1.5 text-white shadow-sm">
+          <Sparkles className="h-4 w-4 shrink-0" />
           <span className="hidden text-xs font-bold tracking-wide sm:inline">PDF Studio</span>
         </div>
 
         <button
           type="button"
           onClick={onOpenDocsModal}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
             isDark
               ? 'border-slate-800 bg-slate-900 hover:bg-slate-800'
               : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
           }`}
           title="Documents & Workspace Account"
         >
-          <FolderOpen className="h-3.5 w-3.5 text-indigo-400" />
+          <FolderOpen className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
           <span className="hidden md:inline">Library</span>
         </button>
 
         <label
-          className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+          className={`flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
             isDark
               ? 'border-slate-800 bg-slate-900 hover:bg-slate-800'
               : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
           }`}
           title="Upload PDF"
         >
-          <FileUp className="h-3.5 w-3.5 text-emerald-400" />
+          <FileUp className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <span className="hidden sm:inline">Open PDF</span>
           <input
             type="file"
